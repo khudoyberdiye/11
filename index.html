@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hamster Combat - Mobil Versiya</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            touch-action: manipulation;
+        }
+
+        .game-container {
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .score-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            position: relative;
+            width: 100%;
+        }
+
+        .score-label {
+            color: #888;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+        }
+
+        .score {
+            color: gold;
+            font-size: 42px;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            line-height: 1.2;
+        }
+
+        .level-indicator {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #ffd700;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 4px 8px;
+            border-radius: 20px;
+            border: 1px solid #ffd700;
+        }
+
+        .coin-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 10px 0 20px 0;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .coin-container {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            width: 100%;
+            padding: 0 10px;
+            touch-action: manipulation;
+        }
+
+        .coin {
+            width: min(300px, 80vw);
+            height: min(300px, 80vw);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 
+                0 20px 40px rgba(255, 215, 0, 0.4),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.6),
+                inset 0 10px 20px rgba(255, 255, 255, 0.6);
+            transition: transform 0.1s ease, background 0.5s ease, box-shadow 0.3s ease;
+            border: 8px solid;
+            position: relative;
+            z-index: 1;
+            margin: 0 auto;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .coin::before {
+            content: "";
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .coin::after {
+            content: "₿";
+            font-size: min(80px, 20vw);
+            font-weight: bold;
+            color: rgba(0, 0, 0, 0.6);
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.3);
+        }
+
+        .coin:active {
+            transform: scale(0.95);
+        }
+
+        /* Sariq soya effekti */
+        .coin-wrapper {
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+        }
+
+        .click-effect {
+            position: absolute;
+            color: #ffd700;
+            font-size: min(36px, 10vw);
+            font-weight: bold;
+            text-shadow: 
+                0 0 15px #ffd700,
+                2px 2px 0 #000,
+                -2px -2px 0 #000,
+                2px -2px 0 #000,
+                -2px 2px 0 #000;
+            pointer-events: none;
+            z-index: 10;
+            animation: floatUp 0.8s ease-out forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translate(-50%, -150%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -250%) scale(0.8);
+            }
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #ffd700, #b8860b);
+            color: black;
+            border: none;
+            padding: 16px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            flex: 0 1 auto;
+            min-width: 180px;
+            touch-action: manipulation;
+            -webkit-appearance: none;
+        }
+
+        .restart-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, #b8860b, #ffd700);
+        }
+
+        .tap-10x {
+            background: linear-gradient(135deg, #ff4500, #ff8c00);
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(255, 69, 0, 0.3);
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            flex: 0 1 auto;
+            min-width: 100px;
+            touch-action: manipulation;
+            -webkit-appearance: none;
+        }
+
+        .tap-10x:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, #ff8c00, #ff4500);
+        }
+
+        .tap-10x.active {
+            background: linear-gradient(135deg, #32cd32, #228b22);
+            box-shadow: 0 5px 15px rgba(50, 205, 50, 0.5);
+        }
+
+        .next-level {
+            font-size: 14px;
+            color: #888;
+            margin: 15px 0 10px;
+            padding: 8px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .next-level span {
+            color: gold;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .info-text {
+            color: #888;
+            margin-top: 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 10px;
+        }
+
+        .info-text span {
+            color: gold;
+            font-weight: bold;
+        }
+
+        .energy-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 15px 0 5px;
+            overflow: hidden;
+        }
+
+        .energy-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff8c00);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .energy-text {
+            color: #888;
+            font-size: 12px;
+            text-align: right;
+            padding: 0 5px;
+        }
+
+        /* Mobil qurilmalar uchun optimizatsiya */
+        @media (max-width: 380px) {
+            .score {
+                font-size: 36px;
+            }
+            
+            .restart-btn {
+                padding: 14px 20px;
+                font-size: 16px;
+                min-width: 150px;
+            }
+            
+            .tap-10x {
+                padding: 14px 15px;
+                font-size: 14px;
+                min-width: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="score-container">
+            <div class="score-label">HAMSTER COINS</div>
+            <div class="score" id="score">0</div>
+            <div class="level-indicator" id="levelIndicator">Level 1</div>
+        </div>
+        
+        <!-- Sariq soya bilan tanga -->
+        <div class="coin-wrapper">
+            <div class="coin-container" id="coinContainer">
+                <div class="coin level-0" id="coin"></div>
+                <!-- Bosish effektlari shu yerda paydo bo'ladi -->
+            </div>
+        </div>
+
+        <!-- Energiya paneli -->
+        <div class="energy-bar">
+            <div class="energy-fill" id="energyFill" style="width: 100%"></div>
+        </div>
+        <div class="energy-text" id="energyText">100% energiya</div>
+
+        <!-- Next level info -->
+        <div class="next-level" id="nextLevelInfo">
+            Keyingi level: <span id="nextLevel">100</span> tanga
+        </div>
+
+        <!-- Tugmalar -->
+        <div class="button-container">
+            <button class="restart-btn" id="restartBtn">
+                🔄 RESTART
+            </button>
+            <button class="tap-10x" id="tap10xBtn" title="10x rejim">
+                10x 🔥
+            </button>
+        </div>
+        
+        <div class="info-text">
+            Tangani bosing: <span id="tapValue">+10</span> | Har 100 tangada rang o'zgaradi
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let currentLevel = 0;
+        let is10xMode = false; // 10x rejim (har bosishda 10 tanga)
+        let energy = 100;
+        const LEVEL_STEP = 100; // Har 100 tangada level oshadi
+        const MAX_ENERGY = 100;
+        
+        const scoreElement = document.getElementById('score');
+        const coinElement = document.getElementById('coin');
+        const coinContainer = document.getElementById('coinContainer');
+        const coinWrapper = document.querySelector('.coin-wrapper');
+        const levelIndicator = document.getElementById('levelIndicator');
+        const nextLevelSpan = document.getElementById('nextLevel');
+        const restartBtn = document.getElementById('restartBtn');
+        const tap10xBtn = document.getElementById('tap10xBtn');
+        const tapValueSpan = document.getElementById('tapValue');
+        const energyFill = document.getElementById('energyFill');
+        const energyText = document.getElementById('energyText');
+
+        // Tanga ranglarini sozlash
+        const shadowColors = [
+            'rgba(255, 215, 0, 0.5)',   // Level 0 - gold
+            'rgba(192, 192, 192, 0.5)', // Level 1 - silver
+            'rgba(205, 127, 50, 0.5)',  // Level 2 - bronze
+            'rgba(255, 105, 180, 0.5)', // Level 3 - pink
+            'rgba(0, 255, 0, 0.5)',     // Level 4 - green
+            'rgba(0, 255, 255, 0.5)'    // Level 5 - cyan
+        ];
+
+        // Tanga rangini yangilash
+        function updateCoinColor() {
+            // Levelni hisoblash (0 dan boshlanadi)
+            currentLevel = Math.floor(score / LEVEL_STEP);
+            
+            // Level indikatorini yangilash
+            levelIndicator.textContent = `Level ${currentLevel + 1}`;
+            
+            // Keyingi level uchun kerakli tanga soni
+            const nextLevelScore = (currentLevel + 1) * LEVEL_STEP;
+            const remainingForNext = nextLevelScore - score;
+            nextLevelSpan.textContent = remainingForNext > 0 ? remainingForNext : 0;
+            
+            // Tanga rangini o'zgartirish (level 0-5 gacha, keyin takrorlanadi)
+            const levelClass = currentLevel % 6; // 6 xil rang
+            coinElement.className = `coin level-${levelClass}`;
+            
+            // Soyani yangilash
+            coinWrapper.style.filter = `drop-shadow(0 0 20px ${shadowColors[levelClass]})`;
+        }
+
+        // O'yinni restart qilish
+        function restartGame() {
+            score = 0;
+            energy = MAX_ENERGY;
+            updateEnergyBar();
+            scoreElement.textContent = score;
+            updateCoinColor();
+            
+            // Qisqa animatsiya
+            coinElement.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                coinElement.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // 10x rejimni almashtirish
+        function toggle10xMode() {
+            is10xMode = !is10xMode;
+            if (is10xMode) {
+                tap10xBtn.classList.add('active');
+                tap10xBtn.style.background = 'linear-gradient(135deg, #32cd32, #228b22)';
+                tapValueSpan.textContent = '+100'; // 10x rejimda har bosish 100 tanga
+            } else {
+                tap10xBtn.classList.remove('active');
+                tap10xBtn.style.background = 'linear-gradient(135deg, #ff4500, #ff8c00)';
+                tapValueSpan.textContent = '+10'; // Oddiy rejimda har bosish 10 tanga
+            }
+        }
+
+        // Energiyani yangilash
+        function updateEnergyBar() {
+            const energyPercent = (energy / MAX_ENERGY) * 100;
+            energyFill.style.width = `${energyPercent}%`;
+            
+            if (energyPercent > 60) {
+                energyFill.style.background = 'linear-gradient(90deg, #ffd700, #ff8c00)';
+            } else if (energyPercent > 30) {
+                energyFill.style.background = 'linear-gradient(90deg, #ff8c00, #ff4500)';
+            } else {
+                energyFill.style.background = 'linear-gradient(90deg, #ff4500, #8b0000)';
+            }
+            
+            energyText.textContent = `${Math.floor(energyPercent)}% energiya`;
+        }
+
+        // Energiyani tiklash
+        function restoreEnergy() {
+            if (energy < MAX_ENERGY) {
+                energy = Math.min(energy + 1, MAX_ENERGY);
+                updateEnergyBar();
+            }
+        }
+
+        // Har 3 sekundda energiyani tiklash
+        setInterval(restoreEnergy, 3000);
+
+        // Tanga bosilganda
+        function handleCoinClick(event) {
+            event.preventDefault();
+            
+            // Bosish qiymatini aniqlash
+            let tapValue = is10xMode ? 100 : 10;
+            
+            // Energiya tekshiruvi
+            if (energy <= 0) {
+                // Energiya yo'q - qizil xabar chiqarish
+                const errorEffect = document.createElement('div');
+                errorEffect.className = 'click-effect';
+                errorEffect.textContent = '❌ NO ENERGY';
+                errorEffect.style.color = '#ff4444';
+                errorEffect.style.fontSize = '20px';
+                
+                const containerRect = coinContainer.getBoundingClientRect();
+                const clientX = event.clientX || (event.touches ? event.touches[0].clientX : 0);
+                const clientY = event.clientY || (event.touches ? event.touches[0].clientY : 0);
+                
+                const x = clientX - containerRect.left;
+                const y = clientY - containerRect.top;
+                
+                errorEffect.style.left = x + 'px';
+                errorEffect.style.top = y + 'px';
+                
+                coinContainer.appendChild(errorEffect);
+                
+                setTimeout(() => {
+                    errorEffect.remove();
+                }, 800);
+                
+                return;
+            }
+            
+            // 1. Hisobni oshirish
+            score += tapValue;
+            scoreElement.textContent = score;
+            
+            // 2. Energiyani kamaytirish
+            energy = Math.max(energy - 1, 0);
+            updateEnergyBar();
+            
+            // 3. Rangni yangilash (har 100 tangada)
+            updateCoinColor();
+            
+            // 4. Bosilgan joyda yozuvni yaratish
+            const clickEffect = document.createElement('div');
+            clickEffect.className = 'click-effect';
+            clickEffect.textContent = `+${tapValue}`;
+            
+            // 5. Sichqoncha bosilgan joyni aniqlash
+            const containerRect = coinContainer.getBoundingClientRect();
+            
+            const clientX = event.clientX || (event.touches ? event.touches[0].clientX : 0);
+            const clientY = event.clientY || (event.touches ? event.touches[0].clientY : 0);
+            
+            const x = clientX - containerRect.left;
+            const y = clientY - containerRect.top;
+            
+            clickEffect.style.left = x + 'px';
+            clickEffect.style.top = y + 'px';
+            
+            // 6. Effektni container ga qo'shish
+            coinContainer.appendChild(clickEffect);
+            
+            // 7. Effektni animatsiya tugagach o'chirish
+            setTimeout(() => {
+                clickEffect.remove();
+            }, 800);
+            
+            // 8. Tangaga bosilganda qisqa animatsiya
+            coinElement.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                coinElement.style.transform = 'scale(1)';
+            }, 100);
+
+            // 9. Vibratsiya (agar mobil qurilmada bo'lsa)
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(50);
+            }
+        }
+
+        // Event listenerlar
+        coinContainer.addEventListener('click', handleCoinClick);
+        coinContainer.addEventListener('touchstart', handleCoinClick, { passive: false });
+
+        // Restart tugmasi
+        restartBtn.addEventListener('click', restartGame);
+        restartBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            restartGame();
+        });
+
+        // 10x rejim tugmasi
+        tap10xBtn.addEventListener('click', toggle10xMode);
+        tap10xBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            toggle10xMode();
+        });
+
+        // Klaviatura bilan restart (R tugmasi)
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'r' || event.key === 'R') {
+                restartGame();
+            }
+        });
+
+        // Boshlang'ich sozlamalar
+        scoreElement.textContent = score;
+        updateCoinColor();
+        updateEnergyBar();
+
+        // Touch scroll ni oldini olish
+        document.body.addEventListener('touchmove', (e) => {
+            if (e.target.closest('.coin-container')) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
